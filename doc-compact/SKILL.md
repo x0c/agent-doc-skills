@@ -1,6 +1,6 @@
 ---
 name: doc-compact
-description: Audit and compress bloated project documentation while preserving behavior and repairing navigation. Use for redundant docs, broken indexes, oversized AGENTS.md, malformed CLAUDE.md, or missing global documentation governance.
+description: "Audit and compress bloated documentation sets — duplicated or redundant docs, broken indexes and navigation, oversized files, malformed CLAUDE.md, missing global documentation governance — while preserving adopted behavior. Use when the user says docs are bloated, redundant, scattered or hard to navigate, asks for a full documentation cleanup or compaction, or reports broken indexes. Not for capturing a single new finding (→ doc-update), setting up docs for a new project (→ doc-init), or AGENTS.md edits, which are handed to agents-md-edit."
 ---
 
 # Documentation compaction

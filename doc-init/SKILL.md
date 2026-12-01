@@ -1,6 +1,6 @@
 ---
 name: doc-init
-description: Establish or refresh project documentation coverage and install the global documentation lifecycle preset. Use for missing documentation structure, stale domain coverage, or a missing/outdated global documentation contract.
+description: "Establish documentation coverage from zero for a new or newly taken-over project, refresh broadly missing or stale coverage, and install or upgrade the global documentation lifecycle preset in global instruction files. Use when a project has no docs structure or domain coverage, on project creation or takeover, or when the global documentation contract is missing or outdated. Not for incremental updates (→ doc-update), compression (→ doc-compact), or AGENTS.md edits (→ agents-md-edit)."
 ---
 
 # Documentation initialization

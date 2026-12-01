@@ -1,6 +1,6 @@
 ---
 name: doc-update
-description: Promote cross-project knowledge to shared authorities, persist product decisions, repair stale documentation and navigation, and review session omissions. Use during work when durable knowledge emerges, including investigation-only Q&A, and at task closure.
+description: "Everyday knowledge capture and routing: persist durable product decisions, requirements, troubleshooting findings (including investigation-only Q&A) and corrections into their authoritative home — project docs, skills, or shared guides — and repair the stale content, links and navigation they invalidate. Use during work when durable knowledge emerges and at task closure. Not for AGENTS.md edits (→ agents-md-edit), whole-document-set bloat audits (→ doc-compact), or building docs from scratch (→ doc-init)."
 ---
 
 # Documentation updates
