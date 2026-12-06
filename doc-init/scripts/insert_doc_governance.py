@@ -23,7 +23,7 @@ the next doc-init run will detect and upgrade already-deployed older versions.
 import sys
 import re
 
-CURRENT_VERSION = 21
+CURRENT_VERSION = 22
 
 # Heading used in the injectable STANDARD (English for open-source inject).
 SECTION_TITLE = "Project Documentation Management"
@@ -33,43 +33,12 @@ LEGACY_SECTION_TITLE = "项目文档管理"
 STANDARD = f"""## {SECTION_TITLE}
 <!-- doc-governance-version: {CURRENT_VERSION} -->
 
-### Ownership and entry points
+This preset owns documentation capture, placement, navigation, compaction and verification; maintain its source in `doc-init` (detailed procedures live in the four doc skills, not here).
 
-This preset owns documentation capture, selection, placement, navigation, correction, promotion and verification. Maintain its source in doc-init; installed blocks are generated copies. Skills supply procedures. User/environment instructions own language, memory, permissions, Git/release, models and actual paths; documentation work does not authorize unrelated implementation or policy changes.
-
-Root `AGENTS.md` is the only top-level documentation entry; project-root `CLAUDE.md` defaults to `@AGENTS.md`. Long-lived docs are reachable in one or two hops. On creation/takeover, link declared matching language/stack standards near the root's top; never invent a shared location.
-
-### Capture and selection
-
-- Record-first is a gate: draft adopted durable requirements, corrections and user-visible bug-fix behavior in the owning document and make it reachable before touching code, config, or other docs for that decision. When placement is uncertain, draft at the nearest reachable doc and relocate in the same turn. Temporary scope, examples and unadopted suggestions are excluded; a wording veto records the usefulness test rather than a permanent word ban.
-- Persist reusable findings when established, including Q&A without code changes, through `doc-update` when available; check omissions at closure. Search existing authorities first. No new durable knowledge means no forced update.
-- Preserve non-obvious business rules, hidden constraints, validated workflows, causes/remedies and material risks. Record relevant symptoms, applicability and verification; distinguish facts, hypotheses and pending decisions. Existing mechanism coverage does not establish coverage of a new symptom or failed remedy. Do not duplicate code structure, Git history, policy or session narrative.
-- Repair missing/misleading coverage or routing in the same bounded update. Preserve valid task coverage while consolidating repetition and obsolete triggers. A recurring obstacle despite correct docs needs an actionable environment-improvement item alongside its workaround; recording it does not authorize implementation.
-
-### Placement
-
-| Information | Authority |
-|---|---|
-| Project-wide operating rules | Project-root `AGENTS.md` |
-| Product behavior, domain knowledge and architecture | Matching project `docs/` document |
-| Reusable procedure, checklist or executable helper | Matching skill |
-| Cross-project platform facts, constraints and troubleshooting | Declared shared guide/standards |
-| Recurring implementation obstacle | Existing backlog or indexed design/troubleshooting document |
-
-Promote reusable cross-project knowledge during updates/cleanup, retaining local product details and pointers. Report missing shared bindings instead of inventing paths. Use registered domain KB, guide, design and troubleshooting types; register a new type's purpose/placement at root and avoid competing bare `INDEX.md`/`OVERVIEW.md` entry points.
-
-### Navigation and indexes
-
-- Describe the document's actual content precisely and concisely in its root or registered secondary-index entry. Add one shared instruction to the `AGENTS.md` document navigation to read relevant documents before governed decisions. Entries are content summaries, not trigger lists or duplicate rules; ordinary implementation must find requirements even when the request omits their keywords.
-- Use the dedicated `agents-md-edit` skill for deliberate root edits; report its absence rather than bypass it. Documentation skills retain lifecycle ownership and verify the integrated result.
-- Prefer direct root links. Use a named `<DOMAIN>_INDEX.md` only when a group is hard to scan; counts/line limits are signals, not commands. Root → index → document is the deepest index chain. Reading relevance has no arbitrary document quota.
-- Register documents immediately, check orphans and update summaries/links after expansion, moves, renames or deletion. A pointer beside a supported rule may coexist with the canonical navigation entry; multiple useful routes do not duplicate the authority's body.
-
-### Corrections and verification
-
-Maintain one authoritative home per fact/rule/mechanism, with resolvable pointers elsewhere. Correct superseded conclusions and affected references together, using adopted requirements and evidence; a user-confirmed requirement may supersede implementation. Mark unresolved contradictions and the needed decision. Keep updates bounded; a small change is not a full census.
-
-Re-read changes and navigation; verify reachability, links, content summaries, contradictions and representative behavior. Compression preserves scope, timing, exceptions, evidence and machine-parsed markers. A structural pass or review stamp is not semantic proof. Report changed document paths/purpose and remaining limits; when no update was needed, say so.
+- **Entry & ownership:** Root `AGENTS.md` is the sole top-level entry (`CLAUDE.md` is `@AGENTS.md`); link declared stack standards near the top and keep long-lived docs reachable within 2 hops. Keep one authoritative home per fact/rule/mechanism (global rules in global `AGENTS.md`, product behavior in project `docs/`, reusable procedures in skills, cross-project platform facts in declared shared guides).
+- **Record-first & incremental capture (`doc-update`):** Draft adopted durable requirements, corrections and user-visible bug-fix behavior in the owning doc before editing code; persist reusable Q&A findings at closure. Update current-state sections directly rather than appending chronological diaries; flag `doc-compact` when a doc exceeds 40 KB without a TOC or an index row/table bloats.
+- **Root & index hygiene (`agents-md-edit`):** Route deliberate `AGENTS.md` and `*_INDEX.md` edits through `agents-md-edit`. Add one shared instruction to the `AGENTS.md` document navigation to read relevant documents before governed decisions. Describe the document's actual content precisely and concisely (target ≤ 200 chars/row, no trigger lists or duplicated policy), and register each doc in one primary index (use inline pointers for cross-domain routes).
+- **Compaction & verification (`doc-compact`):** Separate current state from history (`archive/`) on large KBs, add anchored TOCs to docs > 25 KB, partition oversized troubleshooting indexes and prune orphans. Re-read changes and run shared `doc_nav_lint.py` / `audit.py` to verify links, tables and behavior; report changed paths and remaining limits.
 """
 
 VERSION_RE = re.compile(r"<!--\s*doc-governance-version:\s*(\d+)\s*-->")

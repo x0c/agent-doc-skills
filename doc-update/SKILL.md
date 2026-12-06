@@ -1,6 +1,6 @@
 ---
 name: doc-update
-description: "Everyday knowledge capture and routing: persist durable product decisions, requirements, troubleshooting findings (including investigation-only Q&A) and corrections into their authoritative home — project docs, skills, or shared guides — and repair the stale content, links and navigation they invalidate. Use during work when durable knowledge emerges and at task closure. Not for AGENTS.md edits (→ agents-md-edit), whole-document-set bloat audits (→ doc-compact), or building docs from scratch (→ doc-init)."
+description: "Capture durable decisions, corrections, troubleshooting findings, and investigation-only Q&A in their authoritative home; promote reusable findings and repair affected docs and navigation. Use during work and at close-out. For AGENTS.md-only edits, full compaction, or initial setup, use agents-md-edit, doc-compact, or doc-init respectively."
 ---
 
 # Documentation updates
@@ -12,6 +12,7 @@ Apply the documentation lifecycle contract in the installed `Project Documentati
 Review the available session for knowledge that would otherwise disappear:
 
 - Replay user requirements, corrections and vetoes. Check redirects, confusion, repeated requests, better-default expectations, surface-only fixes, unused available resources and inefficient paths. Separate durable intent from temporary scope, examples and unadopted suggestions.
+- Capture newly adopted positive workflows, verification paradigms and structured cross-project checklists surfaced through design discussion or Q&A — not only post-failure fixes — even when first established before a full run finishes.
 - Replay task-level detours: failed approach, cause, successful remedy and verification. Do not record repetitive tool failures that taught nothing.
 - Look inside incident fixes, environment/tool integration, configuration and release acceptance, design research, and repeated failures for reusable mechanisms hidden among product details. An existing project write-up does not establish project ownership of the knowledge.
 - Identify docs invalidated by changes, newly exposed contradictions, and cases where the right doc was missing, misleading or not found.
@@ -41,24 +42,27 @@ Prefer updating an existing authority. If a new document is needed, select its o
 
 ## 3. Update and reconcile
 
-1. Write current requirements and reusable knowledge, not a session diary. Label hypotheses and unverified steps; distinguish pending decisions from confirmed facts.
+Before editing shared docs in a multi-agent workspace, check `corral peers` so edits do not collide with another active session.
+
+1. **Current-state-first:** Write current requirements and reusable knowledge into the document's current-state sections, not as an append-only chronological diary. Label hypotheses and unverified steps; distinguish pending decisions from confirmed facts.
    Persist the reusable layer in its shared authority while retaining product contracts, parameters and incident evidence locally. Before replacing generic local prose with a pointer, confirm that the shared body preserves its useful meaning and scope. Do not create a project copy merely to mirror a shared finding.
-2. Check affected code/path/method anchors against the source. For KBs using the doc-init template, update the physical-path table and affected flow/validation sections after renames, deletions or entry changes; do not maintain source file counts merely to duplicate the code.
-3. Correct old conclusions within the concepts touched this session. Verify against authoritative requirements and implementation; a confirmed new product decision may supersede stale implementation. Keep implementation aliases when changing business terminology.
-4. When a user explicitly overrides an old source, record the current ruling, rationale and scope so the old source cannot silently reverse it. Mark unresolved contradictions with the decision required.
-5. Propagate approved corrections and synchronize affected references under the current task authorization. Do not use a retrospective to overhaul unrelated docs or change unrelated global rules.
+2. **Bloat-threshold & TOC maintenance (do not silently inflate):** Complete the bounded update, then run `python3 <DOC_INIT_DIR>/scripts/generate_toc.py <touched-doc>` when a touched doc exceeds `25 KB` without a top TOC or already has a `<!-- toc:begin/end -->` block whose headings changed. Also check whether an index row exceeded `300 chars` or a troubleshooting index exceeded ~30 active rows; do not hijack the current task into a full refactor — record a concrete `doc-compact` follow-up signal in the close-out report instead.
+3. Check affected code/path/method anchors against the source. For KBs using the doc-init template, update the physical-path table and affected flow/validation sections after renames, deletions or entry changes; do not maintain source file counts merely to duplicate the code.
+4. Correct old conclusions within the concepts touched this session. Verify against authoritative requirements and implementation; a confirmed new product decision may supersede stale implementation. Keep implementation aliases when changing business terminology.
+5. When a user explicitly overrides an old source, record the current ruling, rationale and scope so the old source cannot silently reverse it. Mark unresolved contradictions with the decision required.
+6. Propagate approved corrections and synchronize affected references under the current task authorization. Do not use a retrospective to overhaul unrelated docs or change unrelated global rules.
 
 ## 4. Repair navigation
 
 For each added, moved, renamed, expanded or previously missed doc:
 
-- Ensure exactly one navigation entry at the root or a registered secondary index. Nearby rule pointers may coexist with that entry.
-- Describe each document's actual content precisely and concisely. Keep one shared index instruction to read documents whose described content is relevant to the current task; do not turn entries into trigger lists or duplicate policy.
+- Ensure **exactly one primary navigation entry** at the root or a registered secondary index (use inline prose pointers for cross-domain routes rather than duplicating rows across multiple `*_INDEX.md` files).
+- Describe each document's actual content precisely and concisely (**target ≤ 200 chars/row**). Keep one shared index instruction to read documents whose described content is relevant to the current task; do not turn entries into trigger lists or duplicate policy.
 - Update the content summary when document contents change. Preserve valid entries while merging duplicates or removing stale summaries.
 - Synchronize old references after moves/deletions and add nearby pointers where the doc supports a rule.
-- Keep direct links unless a group makes navigation difficult to scan. Three records alone do not require a secondary index; use doc-compact for large-scale restructuring.
+- Keep direct links unless a group makes navigation difficult to scan. Three records alone do not require a secondary index; use `doc-compact` for large-scale restructuring.
 
-Mechanical link checks can use doc-init's `scripts/doc_nav_lint.py` or doc-compact's `scripts/audit.py`. Their output does not replace checking task coverage and factual consistency.
+Run the shared structural lint (`doc-init/scripts/doc_nav_lint.py`) for mechanical checks (links, broken tables, orphans, TOCs, oversized index rows, multi-index duplicates) and `doc-init/scripts/generate_toc.py <doc>` when inserting or refreshing a doc's top anchored TOC. Script output does not replace checking task coverage and factual consistency.
 
 ## 5. Verify and report
 

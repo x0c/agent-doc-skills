@@ -173,18 +173,25 @@ if not bare_index_ref and not bare_file and not inject_block:
 # ---------- D. AGENTS.md size ----------
 
 print()
-print("## D. AGENTS.md size (>500 lines → consider a secondary index)")
+print("## D. AGENTS.md size (>500 lines → consider a secondary index; >24,000 B → Antigravity single-file cap)")
 for f in find_md("AGENTS.md"):
     try:
         # Match wc -l: count newlines; no trailing newline does not add an extra line
         content = f.read_bytes()
         n = content.count(b"\n")
+        b = len(content)
     except OSError:
         n = 0
-    flag = "  ⚠ over threshold" if n > 500 else ""
+        b = 0
+    flags = []
+    if n > 500:
+        flags.append("⚠ over threshold")
+    if b > 24000:
+        flags.append("⚠ >24000 B Antigravity single-file cap")
+    flag = ("  " + "; ".join(flags)) if flags else ""
     # wc -l on macOS prints "     223" (5 leading spaces); with the script's
     # two-space prefix the total indent is "       223" (7 spaces + digits)
-    print(f"  {n:8d} lines  {f}{flag}")
+    print(f"  {n:8d} lines  {b:6d} B  {f}{flag}")
 
 # ---------- E. orphan docs ----------
 
@@ -336,6 +343,16 @@ if DOC_INIT_LINT.exists():
         elif code == "self-navigation-in-doc":
             print(f"  ⚠ self-navigation leftover inside docs: {path}:{lineno} ({proj})")
             h += 1
+        elif code in {
+            "duplicate-agentsync-block",
+            "broken-markdown-table",
+            "oversized-index-summary",
+            "large-doc-missing-toc",
+            "multi-index-duplicate",
+        }:
+            loc = f"{path}:{lineno}" if lineno else path
+            print(f"  ⚠ {code}: {loc} — {msg}")
+            h += 1
 
     if h == 0:
         print("  ✓ no reverse global refs / self-nav leftovers")
@@ -411,8 +428,9 @@ def agents_md_metrics(path):
             closes.add(m.group(1))
     managed = sorted(set(opens) & closes)
     unmatched = sorted((set(opens) | closes) - (set(opens) & closes))
+    utf8_bytes = len(text.encode("utf-8"))
     return {
-        "chars": chars, "tokens": int(chars * TOKEN_COEF),
+        "chars": chars, "utf8_bytes": utf8_bytes, "tokens": int(chars * TOKEN_COEF),
         "rules": rules, "emphasis": emphasis, "density": density,
         "managed_blocks": managed, "unmatched_markers": unmatched,
     }

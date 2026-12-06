@@ -15,13 +15,28 @@ import sys
 from pathlib import Path
 
 CANDIDATES = (
+    Path.home() / ".config" / "agentsync" / "AGENTS.md",
     Path.home() / ".claude" / "CLAUDE.md",
     Path.home() / ".codex" / "AGENTS.md",
     Path.home() / ".codex" / "instructions.md",
     Path.home() / ".config" / "opencode" / "AGENTS.md",
+    Path.home() / ".gemini" / "AGENTS.md",
+    Path.home() / ".gemini" / "GEMINI.md",
+    Path.home() / ".pi" / "agent" / "AGENTS.md",
     Path.home() / ".agents" / "AGENTS.md",
-    Path.home() / ".config" / "agentsync" / "AGENTS.md",
 )
+
+
+def _is_managed_agentsync_copy(path: Path) -> bool:
+    try:
+        head = path.read_bytes()[:4096].decode("utf-8", errors="replace")
+    except OSError:
+        return False
+    if head.startswith("---\n"):
+        idx = head.find("\n---\n", 4)
+        if idx >= 0:
+            head = head[idx + 5:]
+    return head.startswith("<!-- managed-by: agentsync ")
 
 
 def discover() -> list[Path]:
@@ -35,6 +50,8 @@ def discover() -> list[Path]:
         except OSError:
             continue
         if real in seen:
+            continue
+        if _is_managed_agentsync_copy(real):
             continue
         seen.add(real)
         found.append(real)

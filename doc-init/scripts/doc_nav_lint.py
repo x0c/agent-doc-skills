@@ -190,6 +190,107 @@ def lint(root: Path) -> dict[str, Any]:
     # (valid secondary indexes). Root-only would false-positive every secondary doc.
     index_text = collect_index_text(root, agents_text)
 
+    # Check AGENTS.md for duplicate/overlapping agentsync managed blocks
+    if agents_text:
+        agentsync_begins = list(re.finditer(r"<!--\s*agentsync:begin(?:\s+([^\s>]+))?\s*-->", agents_text))
+        if len(agentsync_begins) > 1:
+            names = [m.group(1) or "(unnamed)" for m in agentsync_begins]
+            if "(unnamed)" in names or len(set(names)) < len(names):
+                add_issue(
+                    issues,
+                    "warning",
+                    "duplicate-agentsync-block",
+                    f"AGENTS.md has overlapping or duplicate agentsync managed blocks: {', '.join(names)}",
+                    "AGENTS.md",
+                    line_number(agents_text, agentsync_begins[-1].start()),
+                )
+
+    # Secondary-index hygiene: broken tables, oversized summary rows (>300 chars), multi-index duplication
+    index_files: list[Path] = []
+    if agents.exists():
+        index_files.append(agents)
+    for doc in docs_files:
+        if doc.name == "README.md" or doc.name.endswith("_INDEX.md"):
+            index_files.append(doc)
+
+    sec_doc_refs: dict[str, list[str]] = {}
+    for idx_file in index_files:
+        idx_rel = rel(idx_file, root)
+        idx_text = agents_text if idx_file == agents else idx_file.read_text(encoding="utf-8", errors="ignore")
+        idx_lines = idx_text.splitlines()
+        in_fence = False
+        prev_was_table_row = False
+        saw_blank_after_table = False
+        seen_in_this_sec: set[str] = set()
+        for ln, line in enumerate(idx_lines, start=1):
+            stripped = line.strip()
+            if re.match(r"^(```+|~~~+)", stripped):
+                in_fence = not in_fence
+                prev_was_table_row = False
+                saw_blank_after_table = False
+                continue
+            if in_fence:
+                continue
+            is_table_row = stripped.startswith("|") and stripped.endswith("|")
+            is_sep_row = bool(re.match(r"^\|[\s:|-]+\|$", stripped))
+            if is_table_row:
+                if saw_blank_after_table and not is_sep_row and stripped.startswith("| ["):
+                    add_issue(
+                        issues,
+                        "warning",
+                        "broken-markdown-table",
+                        f"blank line splits Markdown table before row: {idx_rel}:{ln}",
+                        idx_rel,
+                        ln,
+                    )
+                if stripped.startswith("| [") and len(line) > 300:
+                    add_issue(
+                        issues,
+                        "warning",
+                        "oversized-index-summary",
+                        f"index table row is {len(line)} chars (>300); tighten summary or split target doc",
+                        idx_rel,
+                        ln,
+                    )
+                if idx_file != agents and "archive" not in idx_file.parts:
+                    for m in re.finditer(r"\]\(([^)\s#]+\.md)(?:#[^)\s]*)?\)", line):
+                        target_name = Path(unquote(m.group(1))).name
+                        if target_name and target_name not in seen_in_this_sec:
+                            seen_in_this_sec.add(target_name)
+                            sec_doc_refs.setdefault(target_name, []).append(idx_rel)
+                prev_was_table_row = True
+                saw_blank_after_table = False
+            elif stripped == "":
+                if prev_was_table_row:
+                    saw_blank_after_table = True
+                prev_was_table_row = False
+            else:
+                prev_was_table_row = False
+                saw_blank_after_table = False
+
+    for target_name, idx_list in sorted(sec_doc_refs.items()):
+        if len(idx_list) >= 2 and target_name != "AGENTS.md":
+            # Symptom-to-guide pointers in TROUBLESHOOTING_INDEX.md pointing to standing guides are valid cross-routes
+            non_ts = [i for i in idx_list if not i.endswith("TROUBLESHOOTING_INDEX.md")]
+            is_dated_incident = bool(re.match(r"^\d{4}-\d{2}-\d{2}-", target_name))
+            if len(non_ts) >= 2 or (is_dated_incident and len(idx_list) >= 2):
+                add_issue(
+                    issues,
+                    "warning",
+                    "multi-index-duplicate",
+                    f"{target_name} is registered in {len(idx_list)} secondary indexes: {', '.join(idx_list)}",
+                    idx_list[0],
+                )
+
+    toc_re = re.compile(
+        r"(?im)(?:"
+        r"<!--\s*toc\s*:\s*begin\s*-->"
+        r"|^#{1,4}\s+(?:(?:§\s*0|0\.)\s*(?:目录索引|目录|contents|table of contents)\b|table of contents\b|contents\b|index\b|目录(?:索引)?(?:\s*[\(（][^\)）]*[\)）])?(?:\s|$))"
+        r"|\*\*目录(?:索引)?\*\*"
+        r"|^\s*目录(?:索引)?[：:]"
+        r")"
+    )
+
     for doc in docs_files:
         doc_rel = rel(doc, root)
         if doc.name in FORBIDDEN_INDEX_NAMES:
@@ -200,10 +301,21 @@ def lint(root: Path) -> dict[str, Any]:
         if doc.name.endswith("_INDEX.md"):
             # Named secondary indexes are OK if root AGENTS.md links them; skip self-orphan check
             continue
-        if doc.name not in index_text:
+        if doc.name not in index_text and "archive" not in doc.parts:
             add_issue(issues, "warning", "orphan-doc", f"doc under docs/specs/ not referenced by root AGENTS.md or any secondary index: {doc_rel}", doc_rel)
 
         text = doc.read_text(encoding="utf-8", errors="ignore")
+        if "archive" not in doc.parts and doc.stat().st_size > 25600:
+            head_block = "\n".join(text.splitlines()[:60])
+            if not toc_re.search(head_block):
+                add_issue(
+                    issues,
+                    "warning",
+                    "large-doc-missing-toc",
+                    f"doc is {doc.stat().st_size // 1024} KB (>25 KB) without a top TOC; run generate_toc.py or split",
+                    doc_rel,
+                    1,
+                )
         for match in SELF_NAV_RE.finditer(text):
             line = line_number(text, match.start())
             add_issue(
@@ -281,6 +393,7 @@ def format_text(results: list[dict[str, Any]]) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Lint project documentation navigation structure")
+    parser.add_argument("pos_root", nargs="?", help="project root (optional positional alias for --root)")
     parser.add_argument("--root", default=".", help="project root")
     parser.add_argument("--recursive", action="store_true", help="recursively find every dir with AGENTS.md and lint each (multi-module)")
     parser.add_argument("--output", help="output file; default stdout")
@@ -288,7 +401,8 @@ def main() -> int:
     parser.add_argument("--fail-on-error", action="store_true", help="exit non-zero when any error is present")
     args = parser.parse_args()
 
-    root = Path(args.root).expanduser().resolve()
+    raw_root = args.pos_root if args.pos_root is not None else args.root
+    root = Path(raw_root).expanduser().resolve()
     if not root.exists() or not root.is_dir():
         print(f"error: project root does not exist or is not a directory: {root}")
         return 2

@@ -1,11 +1,11 @@
 ---
 name: doc-init
-description: "Establish documentation coverage from zero for a new or newly taken-over project, refresh broadly missing or stale coverage, and install or upgrade the global documentation lifecycle preset in global instruction files. Use when a project has no docs structure or domain coverage, on project creation or takeover, or when the global documentation contract is missing or outdated. Not for incremental updates (→ doc-update), compression (→ doc-compact), or AGENTS.md edits (→ agents-md-edit)."
+description: "Set up or restore project documentation coverage, or install or upgrade the global documentation lifecycle preset. Use for project creation, takeover, broad coverage gaps, or an outdated preset. For incremental updates, compaction, or AGENTS.md-only edits, use doc-update, doc-compact, or agents-md-edit respectively."
 ---
 
 # Documentation initialization
 
-Establish missing project documentation or refresh stale coverage. Follow the installed documentation lifecycle; environment instructions own language, memory, permissions, release, model selection and paths. Use `agents-md-edit` for deliberate AGENTS.md changes. Delegate only under current user authorization.
+Establish missing project documentation or refresh stale coverage. This skill owns **0→1 project doc setup**, the **canonical thin `Project Documentation Management` preset source** (`scripts/insert_doc_governance.py`), the **shared structural lint engine** (`scripts/doc_nav_lint.py`), and the **shared anchored-TOC generator** (`scripts/generate_toc.py`, reused by `doc-update` and `doc-compact`). Detailed incremental capture belongs to `doc-update`, root/index editing to `agents-md-edit`, and structural subtraction to `doc-compact`. Delegate only under current user authorization.
 
 ## Choose the work
 

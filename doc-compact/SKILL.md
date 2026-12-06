@@ -1,6 +1,6 @@
 ---
 name: doc-compact
-description: "Audit and compress bloated documentation sets — duplicated or redundant docs, broken indexes and navigation, oversized files, malformed CLAUDE.md, missing global documentation governance — while preserving adopted behavior. Use when the user says docs are bloated, redundant, scattered or hard to navigate, asks for a full documentation cleanup or compaction, or reports broken indexes. Not for capturing a single new finding (→ doc-update), setting up docs for a new project (→ doc-init), or AGENTS.md edits, which are handed to agents-md-edit."
+description: "Audit and compress bloated or redundant project documentation and repair broken navigation while preserving adopted behavior. Use for collection-wide cleanup, including oversized instruction files or malformed CLAUDE.md. For a single finding, initial setup, or AGENTS.md-only edits, use doc-update, doc-init, or agents-md-edit respectively."
 ---
 
 # Documentation compaction
@@ -15,9 +15,14 @@ Audit and compress documentation while preserving adopted behavior, evidence and
 
 ## Preservation and verification
 
-Change generated or inherited rules through their actual source; preserve managed markers and valid coverage. Use concise content summaries with the shared relevance instruction, without arbitrary reading quotas. Compression does not drop scope, exceptions, timing, evidence or machine-parsed literals.
+Change generated or inherited rules through their actual source; preserve managed markers and valid coverage. Use concise content summaries (target ≤ 200 chars/row) with the shared relevance instruction, without arbitrary reading quotas. Compression does not drop scope, exceptions, timing, evidence or machine-parsed literals.
 
-Read [compression guide](references/compression-guide.md) before substantive compression. Distinguish a smaller file from preserved behavior. Check navigation, source/path liveness, ordinary and exceptional scenarios, and required compact-stamp coverage. Report per-domain results and unresolved factual contradictions; a successful script or stamp is limited coverage evidence.
+Structural subtraction priorities (apply whenever flagged by `scripts/audit.py` / `doc-init/scripts/doc_nav_lint.py`):
+- **Current-state vs. history separation:** On `> 40 KB` living KBs, keep current active topology/rules in the top 15–25 KB and archive dated migration logs and retired systems into `archive/`.
+- **Mandatory TOC & monolith splitting:** Add or refresh an anchored TOC on any `> 25 KB` doc via `python3 <DOC_INIT_DIR>/scripts/generate_toc.py --root <project-root> --min-kb 25` (preserves curated `§0` tables unless `--replace-existing`); split `> 60 KB` multi-topic gotcha/guide monoliths into focused sibling docs and converge multi-index duplicates to one primary index.
+- **Troubleshooting aging & partitioning:** Partition large troubleshooting indexes (`> 30` rows) by domain and archive dated incident records older than 60–90 days once their lessons are fully absorbed into standing guides.
+
+Read [compression guide](references/compression-guide.md) before substantive compression. Distinguish a smaller file from preserved behavior: run a **pre/post anti-over-compression guard audit** on deleted clauses to ensure no anti-rationalization/anti-exemption guard, anti-scope-creep boundary, cross-rule carve-out, or lifecycle/artifact safety guard was silently trimmed as filler prose. Check navigation, source/path liveness, ordinary and exceptional scenarios, and required compact-stamp coverage. Report per-domain results and unresolved factual contradictions; a successful script or stamp is limited coverage evidence.
 
 ## Migration completion and stop rule
 

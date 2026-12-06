@@ -20,6 +20,7 @@ Prefer built-in scripts for mechanical work; keep model context for business jud
 | `scripts/doc_coverage.py` | Coverage gate: code function entries vs map-anchor match + fingerprint baseline; exit codes `COMPLETE(0)/STALE(2)/NEEDS_INIT(3)` |
 | `scripts/upsert_agents_nav.py` | Idempotent add/update of root `AGENTS.md` document-content summaries |
 | `scripts/doc_nav_lint.py` | Check root `AGENTS.md`, `CLAUDE.md`, `docs/` nav consistency |
+| `scripts/generate_toc.py` | Generate or refresh top GFM-anchored TOC blocks (`<!-- toc:begin/end -->`) for explicit docs or `--root <dir> --min-kb 25` (`--check` / `--dry-run`). One eligible heading is enough; give a long unsectioned doc real headings before generating its TOC. |
 | `scripts/db_miner.py` | Database catalog and domain-level table/field evidence mining |
 | `scripts/git_history_miner.py` | Light Git-history weak-signal mining (hotspots, historical names, Q&A clues) |
 | `scripts/depth_scanner.py` | Deep knowledge extraction: state machines, concurrency, idempotency, events, entity fields, etc. |

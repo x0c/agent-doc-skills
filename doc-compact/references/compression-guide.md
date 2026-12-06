@@ -182,6 +182,7 @@ Every compression is lossy. On the second+ pass of the same doc, check:
 2. **Numbers/thresholds erased:** did `timeout 30s` become “may time out”?
 3. **Causal chain broken:** did `because A, must B` become only `must B` (losing why = next code change cannot tell whether B can be removed)?
 4. **Verification commands still runnable:** did a real `curl ...` become “call the API to verify”?
+5. **Anti-over-compression guard audit:** inspect deleted clauses against the pre-edit diff for four high-value guard classes that masquerade as prose — **anti-rationalization/anti-exemption guards** (“hurry/local docs are not exemptions”), **anti-scope-creep boundaries** (“a general standard authorizes no unrelated controls”), **cross-rule carve-outs** (“services keep immediate deploy while the release train is paused”), and **lifecycle/artifact safety guards** (“do not stop a worker while its result is still needed”); restore any deleted guard not guaranteed to be read before that decision.
 
 If drift is found → restore precise information from the code source; do not keep compressing summaries of summaries.
 
