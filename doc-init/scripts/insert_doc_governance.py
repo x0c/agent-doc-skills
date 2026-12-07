@@ -23,7 +23,7 @@ the next doc-init run will detect and upgrade already-deployed older versions.
 import sys
 import re
 
-CURRENT_VERSION = 22
+CURRENT_VERSION = 23
 
 # Heading used in the injectable STANDARD (English for open-source inject).
 SECTION_TITLE = "Project Documentation Management"
@@ -36,7 +36,7 @@ STANDARD = f"""## {SECTION_TITLE}
 This preset owns documentation capture, placement, navigation, compaction and verification; maintain its source in `doc-init` (detailed procedures live in the four doc skills, not here).
 
 - **Entry & ownership:** Root `AGENTS.md` is the sole top-level entry (`CLAUDE.md` is `@AGENTS.md`); link declared stack standards near the top and keep long-lived docs reachable within 2 hops. Keep one authoritative home per fact/rule/mechanism (global rules in global `AGENTS.md`, product behavior in project `docs/`, reusable procedures in skills, cross-project platform facts in declared shared guides).
-- **Record-first & incremental capture (`doc-update`):** Draft adopted durable requirements, corrections and user-visible bug-fix behavior in the owning doc before editing code; persist reusable Q&A findings at closure. Update current-state sections directly rather than appending chronological diaries; flag `doc-compact` when a doc exceeds 40 KB without a TOC or an index row/table bloats.
+- **Record-first & incremental capture (`doc-update`):** Draft adopted durable requirements, corrections and user-visible bug-fix behavior in the owning doc before editing code; persist reusable Q&A findings at closure. Update current-state sections directly rather than appending chronological diaries; flag `doc-compact` when a doc exceeds 25 KB without a TOC or an index row/table bloats.
 - **Root & index hygiene (`agents-md-edit`):** Route deliberate `AGENTS.md` and `*_INDEX.md` edits through `agents-md-edit`. Add one shared instruction to the `AGENTS.md` document navigation to read relevant documents before governed decisions. Describe the document's actual content precisely and concisely (target ≤ 200 chars/row, no trigger lists or duplicated policy), and register each doc in one primary index (use inline pointers for cross-domain routes).
 - **Compaction & verification (`doc-compact`):** Separate current state from history (`archive/`) on large KBs, add anchored TOCs to docs > 25 KB, partition oversized troubleshooting indexes and prune orphans. Re-read changes and run shared `doc_nav_lint.py` / `audit.py` to verify links, tables and behavior; report changed paths and remaining limits.
 """

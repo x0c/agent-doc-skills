@@ -75,11 +75,13 @@ class UpgradeTests(unittest.TestCase):
 
     def test_unrelated_version_marker_does_not_block_install(self):
         result = self.upgrade("# Other\n<!-- doc-governance-version: 99 -->\n")
-        self.assertIn("<!-- doc-governance-version: 22 -->", result)
+        self.assertIn("<!-- doc-governance-version: 23 -->", result)
 
     def test_v17_upgrade_has_new_index_contract(self):
         result = self.upgrade(OLD + "## Adjacent\nKEEP\n")
-        self.assertIn("doc-governance-version: 22", result)
+        self.assertIn("doc-governance-version: 23", result)
+        self.assertIn("exceeds 25 KB without a TOC", result)
+        self.assertNotIn("exceeds 40 KB without a TOC", result)
         self.assertIn("Describe the document's actual content precisely and concisely", result)
         self.assertIn("Add one shared instruction to the `AGENTS.md` document navigation", result)
         self.assertIn("`agents-md-edit`", result)

@@ -42,7 +42,7 @@ Prefer updating an existing authority. If a new document is needed, select its o
 
 ## 3. Update and reconcile
 
-Before editing shared docs in a multi-agent workspace, check `corral peers` so edits do not collide with another active session.
+Before editing shared docs in a multi-agent workspace, run `corral peers` when `corral` is installed so edits do not collide with another active session. If it is unavailable, record that active-peer detection was not run; inspect existing content and use read-only `git status --short` and `git diff -- <target-doc>` when the workspace is under Git, then preserve and merge existing uncommitted changes rather than overwriting them. The fallback does not prove that no peer is active and removes the hard dependency on `corral`.
 
 1. **Current-state-first:** Write current requirements and reusable knowledge into the document's current-state sections, not as an append-only chronological diary. Label hypotheses and unverified steps; distinguish pending decisions from confirmed facts.
    Persist the reusable layer in its shared authority while retaining product contracts, parameters and incident evidence locally. Before replacing generic local prose with a pointer, confirm that the shared body preserves its useful meaning and scope. Do not create a project copy merely to mirror a shared finding.

@@ -42,7 +42,7 @@ Do not hand-roll a path probe. Run:
 python3 <DOC_INIT_DIR>/scripts/discover_global_instruction_files.py
 ```
 
-The script follows symlinks, de-duplicates real paths, and prints one path per line. Candidates (only those that exist are printed): `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.codex/instructions.md`, `~/.config/opencode/AGENTS.md`, `~/.agents/AGENTS.md`, `~/.config/agentsync/AGENTS.md`.
+The script follows symlinks, de-duplicates real paths, and prints one path per line. Candidates (only those that exist are printed): `~/.config/agentsync/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.codex/instructions.md`, `~/.config/opencode/AGENTS.md`, `~/.gemini/AGENTS.md`, `~/.gemini/GEMINI.md`, `~/.pi/agent/AGENTS.md`, `~/.agents/AGENTS.md`. The agentsync authority is checked first; managed distribution copies are skipped by their `managed-by: agentsync` marker, including copies with frontmatter, so generated duplicates are never treated as authorities.
 
 | Exit code | Meaning | Next action |
 |-----------|---------|-------------|

@@ -188,9 +188,9 @@ If drift is found → restore precise information from the code source; do not k
 
 ### Drift protection for parallel subagent compression
 
-When parallel external workers are explicitly authorized, different criteria interpretations can diverge across assignments. The checks below apply to those authorized workers; they do not authorize delegation or native subagents. Serial work still needs the four drift checks above.
+When parallel external workers are explicitly authorized, different criteria interpretations can diverge across assignments. The checks below apply to those authorized workers; they do not authorize delegation or native subagents. Serial work still needs the five drift checks above.
 
-When the main agent merges subagent ledgers, beyond the four drift checks above, it must also run a **cross-shard consistency pass**:
+When the main agent merges subagent ledgers, beyond the five drift checks above, it must also run a **cross-shard consistency pass**:
 
 1. **Same-domain criteria consistency across subagents:** when one domain is split across subagents (e.g. billing domain, 12 docs → 2 subagents), check both treated “the same class of redundancy” the same way—A deleted all “historical narrative,” B kept it as footnotes = criteria divergence. On divergence → main agent unifies the ruling and sends back for alignment.
 2. **Dedup landing for facts repeated across shards:** the same number/boundary/exception may sit in docs assigned to different subagents (e.g. a threshold in a design doc under A and a KB under B). Each subagent only sees its shard and cannot pick the authority. On merge, the main agent must **cross-shard scan the same volatile fact**: grep each subagent’s post-compress output for the same number; confirm only the authority remains and others were distilled to stable conclusions. This is the hard parallel-case check of “volatile facts, single source”—serial agents rely on memory across docs; parallel runs need post-hoc main-agent grep.

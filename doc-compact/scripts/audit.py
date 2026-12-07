@@ -179,19 +179,19 @@ for f in find_md("AGENTS.md"):
         # Match wc -l: count newlines; no trailing newline does not add an extra line
         content = f.read_bytes()
         n = content.count(b"\n")
-        b = len(content)
+        size_bytes = len(content)
     except OSError:
         n = 0
-        b = 0
+        size_bytes = 0
     flags = []
     if n > 500:
         flags.append("⚠ over threshold")
-    if b > 24000:
+    if size_bytes > 24000:
         flags.append("⚠ >24000 B Antigravity single-file cap")
     flag = ("  " + "; ".join(flags)) if flags else ""
     # wc -l on macOS prints "     223" (5 leading spaces); with the script's
     # two-space prefix the total indent is "       223" (7 spaces + digits)
-    print(f"  {n:8d} lines  {b:6d} B  {f}{flag}")
+    print(f"  {n:8d} lines  {size_bytes:6d} B  {f}{flag}")
 
 # ---------- E. orphan docs ----------
 
@@ -216,6 +216,9 @@ for f in find_in_dirs(["docs", "specs"], "*.md"):
     if bn == "README.md":
         continue
     if bn.endswith("_INDEX.md"):
+        continue
+    # 与共享 lint 保持一致：已授权归档不属于活跃文档，不做孤儿/导航检查。
+    if "archive" in f.parts:
         continue
     if bn not in combined_idx:
         print(f"  ❌ orphan: {f}")
